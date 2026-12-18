@@ -20,8 +20,18 @@ Espace de projets pour le commerce en ligne et les marketplaces.
 - `scripts/` : squelette utilitaire (Utilitaires)
 - `assets/` : emplacement de ressources (Autre)
 
-## Statut
-🚧 Squelette prévu — fonctionnalités non implémentées. Synchronisé avec GITHUB_PROJECTS_SYNC.md.
+## État
+Le catalogue, les commandes et le parcours client ne sont pas implémentés
+comme boutique. Un prototype autonome est disponible pour tester localement
+la recherche, les filtres et un panier sans transaction.
+
+## Guide pratique
+- [Tester un catalogue sans paiement](TUTORIEL.md)
+- [Prototype interactif local](examples/catalogue-demo.html)
+- [Fiche de préparation catalogue](docs/fiche-catalogue.md)
+
+Le prototype n’envoie ni ne stocke de données et ne doit pas être présenté
+comme une boutique de production.
 
 ## Classement et suivi
 

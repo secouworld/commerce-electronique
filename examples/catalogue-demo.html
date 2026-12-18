@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Atelier — catalogue de démonstration</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #17211d;
+      background: #f5f7f3;
+      font-synthesis: none;
+      line-height: 1.5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header {
+      padding: 2rem max(1.25rem, calc((100vw - 1080px) / 2));
+      background: #143b32;
+      color: #f4fbf6;
+    }
+    header p { max-width: 700px; margin-bottom: 0; color: #d3e7dd; }
+    main { max-width: 1080px; margin: auto; padding: 1.5rem 1.25rem 3rem; }
+    .demo-note {
+      padding: 1rem 1.1rem;
+      border: 1px solid #d5b75e;
+      border-radius: 12px;
+      background: #fff8df;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(200px, 1fr) minmax(170px, 240px);
+      gap: .8rem;
+      margin: 1.5rem 0;
+    }
+    label { display: grid; gap: .35rem; font-weight: 650; }
+    input, select, button {
+      min-height: 44px;
+      border: 1px solid #aebdb4;
+      border-radius: 9px;
+      padding: .6rem .8rem;
+      font: inherit;
+    }
+    input, select { background: white; color: inherit; }
+    button { cursor: pointer; font-weight: 650; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #da9c27;
+      outline-offset: 2px;
+    }
+    .cart {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1rem 0 1.4rem;
+      padding: 1rem;
+      border: 1px solid #ccd8d0;
+      border-radius: 12px;
+      background: #fff;
+    }
+    .cart p { margin: 0; }
+    .quiet { color: #53625a; font-size: .95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+      gap: 1rem;
+    }
+    .product {
+      display: flex;
+      flex-direction: column;
+      min-height: 240px;
+      padding: 1.1rem;
+      border: 1px solid #d6dfd9;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 4px 14px #143b320c;
+    }
+    .product h2 { margin: .2rem 0 .4rem; font-size: 1.15rem; }
+    .product .category { color: #53625a; font-size: .9rem; }
+    .product .price { margin-top: auto; padding: 1rem 0 .7rem; font-size: 1.1rem; font-weight: 750; }
+    .add { border-color: #143b32; background: #143b32; color: white; }
+    .add:hover { background: #205849; }
+    .secondary { background: white; color: #143b32; }
+    .empty { grid-column: 1 / -1; padding: 1rem; }
+    footer { margin-top: 2rem; border-top: 1px solid #d6dfd9; padding-top: 1rem; }
+    @media (max-width: 560px) {
+      .toolbar { grid-template-columns: 1fr; }
+      .cart { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Atelier de commerce — prototype local</p>
+    <h1>Un catalogue clair, sans achat réel</h1>
+    <p>Explorez une maquette autonome : recherche, filtres et panier de démonstration. Aucune donnée n’est envoyée.</p>
+  </header>
+  <main>
+    <p class="demo-note"><strong>Démonstration uniquement.</strong> Articles et prix fictifs. Il n’y a ni commande, ni paiement, ni compte, ni stockage de données. Ce fichier ne constitue pas une boutique exploitable.</p>
+
+    <div class="toolbar">
+      <label for="search">Rechercher un article
+        <input id="search" type="search" placeholder="Ex. carnet" autocomplete="off">
+      </label>
+      <label for="category">Catégorie
+        <select id="category">
+          <option value="all">Toutes les catégories</option>
+          <option value="papeterie">Papeterie</option>
+          <option value="maison">Maison</option>
+          <option value="accessoires">Accessoires</option>
+        </select>
+      </label>
+    </div>
+
+    <section class="cart" aria-label="Panier de démonstration">
+      <p><strong>Panier de démonstration</strong><br><span id="cart-summary" aria-live="polite">0 article · 0,00 €</span></p>
+      <button id="clear-cart" class="secondary" type="button">Vider le panier</button>
+    </section>
+    <p id="status" class="quiet" role="status" aria-live="polite"></p>
+    <section id="products" class="grid" aria-label="Articles fictifs"></section>
+    <footer class="quiet">
+      Maquette autonome sans dépendance, connexion réseau ni suivi. Avant un vrai lancement, prévoir notamment sécurité, accessibilité, prix complets, taxes, livraison, politique de confidentialité et conditions applicables.
+    </footer>
+  </main>
+  <script>
+    const products = [
+      { id: "carnet", name: "Carnet des idées", category: "papeterie", label: "Papeterie", price: 8.5, description: "Carnet fictif pour préparer une fiche produit." },
+      { id: "tasse", name: "Tasse atelier", category: "maison", label: "Maison", price: 12, description: "Exemple d’article maison, sans stock réel." },
+      { id: "sac", name: "Sac réutilisable", category: "accessoires", label: "Accessoires", price: 6.25, description: "Produit fictif pour tester le parcours catalogue." }
+    ];
+    const cart = new Map();
+    const productList = document.querySelector("#products");
+    const searchInput = document.querySelector("#search");
+    const categorySelect = document.querySelector("#category");
+    const cartSummary = document.querySelector("#cart-summary");
+    const status = document.querySelector("#status");
+    const formatPrice = amount => `${amount.toFixed(2).replace(".", ",")} €`;
+
+    function renderProducts() {
+      const query = searchInput.value.trim().toLocaleLowerCase("fr");
+      const category = categorySelect.value;
+      const visible = products.filter(product =>
+        (category === "all" || product.category === category) &&
+        `${product.name} ${product.label} ${product.description}`.toLocaleLowerCase("fr").includes(query)
+      );
+      productList.replaceChildren();
+
+      if (visible.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty quiet";
+        message.textContent = "Aucun article ne correspond à ces filtres.";
+        productList.append(message);
+        return;
+      }
+
+      for (const product of visible) {
+        const card = document.createElement("article");
+        card.className = "product";
+        const label = document.createElement("span");
+        label.className = "category";
+        label.textContent = product.label;
+        const title = document.createElement("h2");
+        title.textContent = product.name;
+        const description = document.createElement("p");
+        description.className = "quiet";
+        description.textContent = product.description;
+        const price = document.createElement("p");
+        price.className = "price";
+        price.textContent = formatPrice(product.price);
+        const addButton = document.createElement("button");
+        addButton.className = "add";
+        addButton.type = "button";
+        addButton.textContent = "Ajouter au panier de démonstration";
+        addButton.setAttribute("aria-label", `Ajouter ${product.name} au panier de démonstration`);
+        addButton.addEventListener("click", () => {
+          cart.set(product.id, (cart.get(product.id) || 0) + 1);
+          renderCart();
+          status.textContent = `${product.name} ajouté au panier de démonstration.`;
+        });
+        card.append(label, title, description, price, addButton);
+        productList.append(card);
+      }
+    }
+
+    function renderCart() {
+      let quantity = 0;
+      let total = 0;
+      for (const [id, count] of cart) {
+        const product = products.find(item => item.id === id);
+        if (product) {
+          quantity += count;
+          total += product.price * count;
+        }
+      }
+      cartSummary.textContent = `${quantity} article${quantity > 1 ? "s" : ""} · ${formatPrice(total)}`;
+    }
+
+    searchInput.addEventListener("input", renderProducts);
+    categorySelect.addEventListener("change", renderProducts);
+    document.querySelector("#clear-cart").addEventListener("click", () => {
+      cart.clear();
+      renderCart();
+      status.textContent = "Panier de démonstration vidé.";
+    });
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
