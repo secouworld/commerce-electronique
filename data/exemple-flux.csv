@@ -1,0 +1,5 @@
+identifiant,nom,categorie,prix,devise,lien_affilie,image,description
+EXEMPLE-001,[EXEMPLE] Produit fictif A,Maison et jardin,12.50,EUR,https://example.com/a,,Donnee fictive pour test
+EXEMPLE-002,[EXEMPLE] Produit fictif B,Electronique,29.90,EUR,https://example.com/b,,Donnee fictive pour test
+EXEMPLE-003,[EXEMPLE] Produit fictif C,Electronique,5,EUR,https://example.com/c,,Donnee fictive pour test
+EXEMPLE-004,[EXEMPLE] Ligne invalide,Electronique,abc,EUR,https://example.com/d,,Doit etre ignoree
